@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -44,6 +44,7 @@
     .modal.open { display: flex; }
     .modal-card { background: #18181b; border: 1px solid #3f3f46; border-radius: 16px; padding: 16px; width: 100%; max-width: 400px; }
     .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #fff; color: #09090b; padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 800; display: none; z-index: 60; }
+    .section-title { font-size: 14px; font-weight: 800; color: #e4e4e7; margin: 18px 0 6px; }
   </style>
 </head>
 <body>
@@ -66,6 +67,9 @@
   <input type="text" id="buscar" placeholder="Buscar producto..." style="margin-bottom:10px" />
   <div class="chips" id="chips"></div>
 
+  <div id="lista"></div>
+
+  <div class="section-title">Listas listas para copiar y pegar</div>
   <div class="grid2">
     <div class="box">
       <div class="box-head">
@@ -87,8 +91,6 @@
     <span class="cat" id="resumen"></span>
     <button id="copyBoth">Copiar ambas listas</button>
   </div>
-
-  <div id="lista"></div>
 </div>
 
 <div class="modal" id="modalAdd">
