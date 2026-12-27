@@ -58,7 +58,9 @@
   </header>
 
   <main class="max-w-3xl mx-auto px-4 pt-4 space-y-6">
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <section id="itemsContainer" class="space-y-2.5"></section>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-zinc-800">
       <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 flex flex-col gap-2">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-emerald-400 uppercase tracking-wide">Lista de Hortalizas</h2>
@@ -86,8 +88,6 @@
         Copiar ambas listas
       </button>
     </div>
-
-    <section id="itemsContainer" class="space-y-2.5"></section>
   </main>
 
   <div id="addModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4">
@@ -266,7 +266,6 @@
       { id: 'd15', name: 'Cloro', category: 'Desechables y Limpieza', listGroup: 'insumos', custom: false },
       { id: 'd16', name: 'Carbon', category: 'Desechables y Limpieza', listGroup: 'insumos', custom: false },
       { id: 'd17', name: 'leña', category: 'Desechables y Limpieza', listGroup: 'insumos', custom: false },
-      
     ];
 
     const FILTERS = [
