@@ -2,257 +2,263 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Control de Inventario - Carmelo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventario - Carmelo</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#09090b" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090b'/%3E%3Crect x='14' y='14' width='36' height='36' rx='6' fill='none' stroke='%23f59e0b' stroke-width='4'/%3E%3Cpath d='M23 32h18M32 23v18' stroke='%23f4f4f5' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body {
-      background-color: #09090b;
-      color: #f4f4f5;
-      -webkit-tap-highlight-color: transparent;
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #09090b; color: #f4f4f5; padding: 14px 14px 80px; }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    h1 { margin: 0; font-size: 20px; }
+    .sub { color: #a1a1aa; font-size: 12px; margin: 2px 0 12px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    input, select, textarea {
+      background: #18181b; color: #fff; border: 1px solid #3f3f46;
+      border-radius: 10px; padding: 9px 11px; font-size: 14px; width: 100%;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .half { flex: 1 1 160px; }
+    button {
+      border: 0; border-radius: 10px; padding: 9px 12px; font-size: 13px;
+      font-weight: 700; cursor: pointer; background: #27272a; color: #fff;
+    }
+    .btn-amber { background: #f59e0b; color: #09090b; }
+    .btn-green { background: #10b981; color: #09090b; }
+    .btn-red { background: #ef4444; color: #fff; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 12px 0; }
+    .box { background: #18181b; border: 1px solid #27272a; border-radius: 14px; padding: 12px; }
+    .box-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 800; }
+    textarea { font-family: monospace; font-size: 12px; min-height: 110px; background: #09090b; }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .chip { white-space: nowrap; background: #18181b; color: #d4d4d8; border: 1px solid #27272a; border-radius: 999px; padding: 6px 12px; font-size: 12px; }
+    .chip.active { background: #f59e0b; color: #09090b; border-color: #f59e0b; }
+    .card { background: #18181b; border: 1px solid #27272a; border-radius: 14px; padding: 11px; margin-bottom: 9px; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .cat { color: #a1a1aa; font-size: 11px; }
+    .st-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .st-btn { background: #09090b; color: #a1a1aa; border: 1px solid #27272a; padding: 8px; }
+    .st-btn.ok.on { background: #10b981; color: #09090b; border-color: #10b981; }
+    .st-btn.bajo.on { background: #f59e0b; color: #09090b; border-color: #f59e0b; }
+    .st-btn.falta.on { background: #ef4444; color: #fff; border-color: #ef4444; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal.open { display: flex; }
+    .modal-card { background: #18181b; border: 1px solid #3f3f46; border-radius: 16px; padding: 16px; width: 100%; max-width: 400px; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #fff; color: #09090b; padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 800; display: none; z-index: 60; }
   </style>
 </head>
-<body class="min-h-screen pb-28">
-  <header class="sticky top-0 z-30 bg-zinc-950/95 backdrop-blur border-b border-zinc-800 px-4 py-3">
-    <div class="max-w-3xl mx-auto flex flex-col gap-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h1 class="text-lg font-bold tracking-tight text-white">Control de Inventario</h1>
-          <p class="text-xs text-zinc-400">Listas automáticas: Hortalizas e Insumos</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="openAddModalBtn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-amber-500 text-zinc-950 hover:bg-amber-400 active:scale-95 transition">
-            + Agregar
-          </button>
-          <button id="resetBtn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-200 hover:bg-zinc-700 active:scale-95 transition">
-            Reiniciar OK
-          </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2">
-        <label class="flex flex-col text-[11px] text-zinc-400">
-          Fecha
-          <input id="dateInput" type="date" class="mt-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-amber-500" />
-        </label>
-        <label class="flex flex-col text-[11px] text-zinc-400">
-          Responsable
-          <input id="responsibleInput" type="text" value="Carmelo" class="mt-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-amber-500" />
-        </label>
-      </div>
-
-      <div class="relative">
-        <input id="searchInput" type="text" placeholder="Buscar producto..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
-      </div>
-
-      <div id="chipsContainer" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+<body>
+<div class="wrap">
+  <div class="card-top">
+    <div>
+      <h1>Control de Inventario</h1>
+      <div class="sub">Hortalizas e Insumos — Carmelo</div>
     </div>
-  </header>
-
-  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-6">
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 flex flex-col gap-2">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-emerald-400 uppercase tracking-wide">Lista de Hortalizas</h2>
-          <button data-copy="hortalizas" class="copy-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30">
-            Copiar
-          </button>
-        </div>
-        <textarea id="hortalizasOutput" rows="5" readonly class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 text-xs text-zinc-200 font-mono focus:outline-none"></textarea>
-      </div>
-
-      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 flex flex-col gap-2">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-amber-400 uppercase tracking-wide">Lista de Insumos</h2>
-          <button data-copy="insumos" class="copy-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30">
-            Copiar
-          </button>
-        </div>
-        <textarea id="insumosOutput" rows="5" readonly class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 text-xs text-zinc-200 font-mono focus:outline-none"></textarea>
-      </div>
-    </section>
-
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div id="summaryText" class="text-xs text-zinc-400"></div>
-      <button id="copyBothBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-zinc-950 hover:bg-zinc-200 active:scale-95 transition">
-        Copiar ambas listas
-      </button>
-    </div>
-
-    <section id="itemsContainer" class="space-y-2.5"></section>
-  </main>
-
-  <div id="addModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl w-full max-w-md p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Agregar producto manual</h3>
-        <button id="closeAddModalBtn" class="text-zinc-400 hover:text-white text-lg px-2">✕</button>
-      </div>
-
-      <label class="block text-xs text-zinc-400">
-        Nombre del producto
-        <input id="newItemName" type="text" placeholder="Ej. Servilletas, Vasos, Papel film..." class="mt-1 w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500" />
-      </label>
-
-      <label class="block text-xs text-zinc-400">
-        Categoría
-        <select id="newItemCategory" class="mt-1 w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
-          <option value="Desechables y Limpieza">Desechables y Limpieza (va a Insumos)</option>
-          <option value="Hortalizas">Hortalizas (va a Hortalizas)</option>
-          <option value="Insumos (Secos/Salsas)">Insumos (Secos/Salsas)</option>
-          <option value="Producción">Producción</option>
-          <option value="Carnes/Lácteos">Carnes/Lácteos</option>
-        </select>
-      </label>
-
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="cancelAddBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300">Cancelar</button>
-        <button id="saveNewItemBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-zinc-950">Guardar</button>
-      </div>
+    <div class="row" style="margin:0">
+      <button class="btn-amber" id="openAdd">+ Agregar</button>
+      <button id="resetOk">Reiniciar OK</button>
     </div>
   </div>
 
-  <div id="resetModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl w-full max-w-sm p-4 space-y-3">
-      <h3 class="text-base font-bold text-white">¿Reiniciar todo a OK?</h3>
-      <p class="text-xs text-zinc-400">Se limpiarán los estados Bajo/Falta y las notas. Los productos manuales que agregaste se mantienen.</p>
-      <div class="flex justify-end gap-2 pt-1">
-        <button id="cancelResetBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300">Cancelar</button>
-        <button id="confirmResetBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-500 text-white">Sí, reiniciar</button>
+  <div class="row">
+    <div class="half"><input type="date" id="fecha" /></div>
+    <div class="half"><input type="text" id="resp" value="Carmelo" placeholder="Responsable" /></div>
+  </div>
+  <input type="text" id="buscar" placeholder="Buscar producto..." style="margin-bottom:10px" />
+  <div class="chips" id="chips"></div>
+
+  <div class="grid2">
+    <div class="box">
+      <div class="box-head">
+        <span style="color:#34d399">LISTA DE HORTALIZAS</span>
+        <button class="btn-green" id="copyH">Copiar</button>
       </div>
+      <textarea id="outH" readonly></textarea>
+    </div>
+    <div class="box">
+      <div class="box-head">
+        <span style="color:#fbbf24">LISTA DE INSUMOS</span>
+        <button class="btn-amber" id="copyI">Copiar</button>
+      </div>
+      <textarea id="outI" readonly></textarea>
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-zinc-100 text-zinc-950 text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
+  <div class="card-top" style="margin-bottom:12px">
+    <span class="cat" id="resumen"></span>
+    <button id="copyBoth">Copiar ambas listas</button>
+  </div>
 
-  <script>
-    const STORAGE_KEY = 'inventario_carmelo_v2';
+  <div id="lista"></div>
+</div>
 
-    const DEFAULT_ITEMS = [
-      // Hortalizas
-      { id: 'h1', name: 'Ají dulce', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h2', name: 'Ajo blanco entero', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h3', name: 'Ajo porro', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h4', name: 'Apio', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h5', name: 'Auyama', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h6', name: 'Cebolla blanca', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h7', name: 'Cebolla morada', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h8', name: 'Cebollín', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h9', name: 'Celery', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h10', name: 'Cilantro', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h11', name: 'Fresa natural', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h12', name: 'Lechuga romana', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h13', name: 'Limón', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h14', name: 'Mazorca', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h15', name: 'Ocumo blanco', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h16', name: 'Ocumo chino', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h17', name: 'Palmitos enteros', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h18', name: 'Papelón cono', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h19', name: 'Pepino', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h20', name: 'Perejil', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h21', name: 'Pimentón rojo', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h22', name: 'Pimentón verde', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h23', name: 'Tomate', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h24', name: 'Yuca', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
-      { id: 'h25', name: 'Zumo de limón', category: 'Hortalizas', listGroup: 'hortalizas', custom: false },
+<div class="modal" id="modalAdd">
+  <div class="modal-card">
+    <h3 style="margin:0 0 10px">Agregar producto</h3>
+    <input type="text" id="newName" placeholder="Ej. Servilletas, Vasos, Papel film..." style="margin-bottom:10px" />
+    <select id="newCat" style="margin-bottom:12px">
+      <option value="Desechables y Limpieza">Desechables y Limpieza (Insumos)</option>
+      <option value="Hortalizas">Hortalizas</option>
+      <option value="Insumos (Secos/Salsas)">Insumos (Secos/Salsas)</option>
+      <option value="Producción">Producción</option>
+      <option value="Carnes/Lácteos">Carnes/Lácteos</option>
+    </select>
+    <div class="row" style="justify-content:flex-end;margin:0">
+      <button id="cancelAdd">Cancelar</button>
+      <button class="btn-amber" id="saveAdd">Guardar</button>
+    </div>
+  </div>
+</div>
 
-      // Insumos (Secos/Salsas)
-      { id: 'i1', name: 'Aceite de palma', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i2', name: 'Aceite de oliva', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i3', name: 'Aceite de soya', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i4', name: 'Ácido cítrico', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i5', name: 'Ajinomoto', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i6', name: 'Ajo granulado', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i7', name: 'Ajonjolí', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i8', name: 'Azúcar', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i9', name: 'Bicarbonato', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i10', name: 'Café', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i11', name: 'Cebolla en polvo', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i12', name: 'Clavo entero', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i13', name: 'Filete de anchoas', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i14', name: 'Harina de maíz', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i15', name: 'Harina de trigo', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i16', name: 'Ketchup', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i17', name: 'Laurel', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i18', name: 'Maizina americana', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i19', name: 'Manteca', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i20', name: 'Margarina', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i21', name: 'Mayonesa', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i22', name: 'Mostaza', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i23', name: 'Orégano', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i24', name: 'Panko', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i25', name: 'Paprika', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i26', name: 'Paprika ahumada', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i27', name: 'Pimienta molida', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i28', name: 'Sal marina fina', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i29', name: 'Sal parrillera', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i30', name: 'Salsa inglesa', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
-      { id: 'i31', name: 'Vinagre', category: 'Insumos (Secos/Salsas)', listGroup: 'insumos', custom: false },
+<div class="toast" id="toast"></div>
 
-      // Producción
-      { id: 'p1', name: 'Guasacaca', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p2', name: 'Pico de gallo', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p3', name: 'Ajillo', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p4', name: 'Salsa de la casa', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p5', name: 'Relish pimentón', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p6', name: 'Aderezo césar', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p7', name: 'Pepinillos encurtidos', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p8', name: 'Cebolla caramelizada', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p9', name: 'Arepitas', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p10', name: 'Papas prefritas', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p11', name: 'Tequeños', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p12', name: 'Cond. para cerdo', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p13', name: 'Marinado para pechugas', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p14', name: 'Pechuga hamburguesa', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p15', name: 'Pechuga tenders', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p16', name: 'Carne para hamburguesa', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p17', name: 'Tocineta', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p18', name: 'Pan de hamburguesa', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p19', name: 'Facilista', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p20', name: 'Natilla', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p21', name: 'Queso de mano', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p22', name: 'Mezcla de cachapa', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p23', name: 'Carne', category: 'Producción', listGroup: 'insumos', custom: false },
-      { id: 'p24', name: 'Cochino', category: 'Producción', listGroup: 'insumos', custom: false },
+<script>
+const KEY = 'inv_carmelo_simple_v1';
+const BASE = [
+  ['h1','Ají dulce','Hortalizas','h'],['h2','Ajo blanco entero','Hortalizas','h'],['h3','Ajo porro','Hortalizas','h'],
+  ['h4','Apio','Hortalizas','h'],['h5','Auyama','Hortalizas','h'],['h6','Cebolla blanca','Hortalizas','h'],
+  ['h7','Cebolla morada','Hortalizas','h'],['h8','Cebollín','Hortalizas','h'],['h9','Celery','Hortalizas','h'],
+  ['h10','Cilantro','Hortalizas','h'],['h11','Fresa natural','Hortalizas','h'],['h12','Lechuga romana','Hortalizas','h'],
+  ['h13','Limón','Hortalizas','h'],['h14','Mazorca','Hortalizas','h'],['h15','Ocumo blanco','Hortalizas','h'],
+  ['h16','Ocumo chino','Hortalizas','h'],['h17','Palmitos enteros','Hortalizas','h'],['h18','Papelón cono','Hortalizas','h'],
+  ['h19','Pepino','Hortalizas','h'],['h20','Perejil','Hortalizas','h'],['h21','Pimentón rojo','Hortalizas','h'],
+  ['h22','Pimentón verde','Hortalizas','h'],['h23','Tomate','Hortalizas','h'],['h24','Yuca','Hortalizas','h'],
+  ['h25','Zumo de limón','Hortalizas','h'],
+  ['i1','Aceite de palma','Insumos (Secos/Salsas)','i'],['i2','Aceite de oliva','Insumos (Secos/Salsas)','i'],
+  ['i3','Aceite de soya','Insumos (Secos/Salsas)','i'],['i4','Ácido cítrico','Insumos (Secos/Salsas)','i'],
+  ['i5','Ajinomoto','Insumos (Secos/Salsas)','i'],['i6','Ajo granulado','Insumos (Secos/Salsas)','i'],
+  ['i7','Ajonjolí','Insumos (Secos/Salsas)','i'],['i8','Azúcar','Insumos (Secos/Salsas)','i'],
+  ['i9','Bicarbonato','Insumos (Secos/Salsas)','i'],['i10','Café','Insumos (Secos/Salsas)','i'],
+  ['i11','Cebolla en polvo','Insumos (Secos/Salsas)','i'],['i12','Clavo entero','Insumos (Secos/Salsas)','i'],
+  ['i13','Filete de anchoas','Insumos (Secos/Salsas)','i'],['i14','Harina de maíz','Insumos (Secos/Salsas)','i'],
+  ['i15','Harina de trigo','Insumos (Secos/Salsas)','i'],['i16','Ketchup','Insumos (Secos/Salsas)','i'],
+  ['i17','Laurel','Insumos (Secos/Salsas)','i'],['i18','Maizina americana','Insumos (Secos/Salsas)','i'],
+  ['i19','Manteca','Insumos (Secos/Salsas)','i'],['i20','Margarina','Insumos (Secos/Salsas)','i'],
+  ['i21','Mayonesa','Insumos (Secos/Salsas)','i'],['i22','Mostaza','Insumos (Secos/Salsas)','i'],
+  ['i23','Orégano','Insumos (Secos/Salsas)','i'],['i24','Panko','Insumos (Secos/Salsas)','i'],
+  ['i25','Paprika','Insumos (Secos/Salsas)','i'],['i26','Paprika ahumada','Insumos (Secos/Salsas)','i'],
+  ['i27','Pimienta molida','Insumos (Secos/Salsas)','i'],['i28','Sal marina fina','Insumos (Secos/Salsas)','i'],
+  ['i29','Sal parrillera','Insumos (Secos/Salsas)','i'],['i30','Salsa inglesa','Insumos (Secos/Salsas)','i'],
+  ['i31','Vinagre','Insumos (Secos/Salsas)','i'],
+  ['p1','Guasacaca','Producción','i'],['p2','Pico de gallo','Producción','i'],['p3','Ajillo','Producción','i'],
+  ['p4','Salsa de la casa','Producción','i'],['p5','Relish pimentón','Producción','i'],['p6','Aderezo césar','Producción','i'],
+  ['p7','Pepinillos encurtidos','Producción','i'],['p8','Cebolla caramelizada','Producción','i'],['p9','Arepitas','Producción','i'],
+  ['p10','Papas prefritas','Producción','i'],['p11','Tequeños','Producción','i'],['p12','Cond. para cerdo','Producción','i'],
+  ['p13','Marinado para pechugas','Producción','i'],['p14','Pechuga hamburguesa','Producción','i'],['p15','Pechuga tenders','Producción','i'],
+  ['p16','Carne para hamburguesa','Producción','i'],['p17','Tocineta','Producción','i'],['p18','Pan de hamburguesa','Producción','i'],
+  ['p19','Facilista','Producción','i'],['p20','Natilla','Producción','i'],['p21','Queso de mano','Producción','i'],
+  ['p22','Mezcla de cachapa','Producción','i'],['p23','Carne','Producción','i'],['p24','Cochino','Producción','i'],
+  ['c1','Chorizo parrillero','Carnes/Lácteos','i'],['c2','Chorizo artesanal','Carnes/Lácteos','i'],['c3','Copa cerdo','Carnes/Lácteos','i'],
+  ['c4','Costilla carnicera','Carnes/Lácteos','i'],['c5','Gallina','Carnes/Lácteos','i'],['c6','Ganzo','Carnes/Lácteos','i'],
+  ['c7','Lagarto','Carnes/Lácteos','i'],['c8','Lomito','Carnes/Lácteos','i'],['c9','Lomo cerdo','Carnes/Lácteos','i'],
+  ['c10','Morcilla','Carnes/Lácteos','i'],['c11','Pernil','Carnes/Lácteos','i'],['c12','Pollo de res','Carnes/Lácteos','i'],
+  ['c13','Pork belly','Carnes/Lácteos','i'],['c14','Punta trasera','Carnes/Lácteos','i'],['c15','Solomo de cuerito','Carnes/Lácteos','i'],
+  ['c16','Queso parmesano','Carnes/Lácteos','i'],['c17','Cerdo','Carnes/Lácteos','i'],['c18','Pork belly s/p','Carnes/Lácteos','i'],
+  ['c19','Hueso de costilla cochino','Carnes/Lácteos','i'],['c20','Pechuga sin hueso','Carnes/Lácteos','i'],['c21','Retazos de pollo','Carnes/Lácteos','i'],
+  ['c22','Pollo marinado','Carnes/Lácteos','i'],['c23','Carne para mechar','Carnes/Lácteos','i'],
+  ['d1','Servilletas','Desechables y Limpieza','i'],['d2','Vasos','Desechables y Limpieza','i'],['d3','Tenedores','Desechables y Limpieza','i'],
+  ['d4','Cuchillos plásticos','Desechables y Limpieza','i'],['d5','Bolsas para llevar','Desechables y Limpieza','i'],
+  ['d6','Bolsas de basura','Desechables y Limpieza','i'],['d7','Lavaplatos','Desechables y Limpieza','i']
+];
+const FILTROS = ['Todos','Hortalizas','Insumos (Secos/Salsas)','Producción','Carnes/Lácteos','Desechables y Limpieza','Faltantes/Bajos'];
+let filtro = 'Todos';
+let db = { fecha: new Date().toISOString().slice(0,10), resp: 'Carmelo', custom: [], entries: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) db = Object.assign(db, s); } catch(e){}
 
-      // Carnes/Lácteos
-      { id: 'c1', name: 'Chorizo parrillero', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c2', name: 'Chorizo artesanal', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c3', name: 'Copa cerdo', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c4', name: 'Costilla carnicera', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c5', name: 'Gallina', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c6', name: 'Ganzo', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c7', name: 'Lagarto', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c8', name: 'Lomito', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c9', name: 'Lomo cerdo', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c10', name: 'Morcilla', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c11', name: 'Pernil', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c12', name: 'Pollo de res', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c13', name: 'Pork belly', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c14', name: 'Punta trasera', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c15', name: 'Solomo de cuerito', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c16', name: 'Queso parmesano', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c17', name: 'Cerdo', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c18', name: 'Pork belly s/p', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c19', name: 'Hueso de costilla cochino', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c20', name: 'Pechuga sin hueso', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c21', name: 'Retazos de pollo', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c22', name: 'Pollo marinado', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
-      { id: 'c23', name: 'Carne para mechar', category: 'Carnes/Lácteos', listGroup: 'insumos', custom: false },
+const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display='none',1600); };
+const allItems = () => BASE.map(([id,name,cat,grp])=>({id,name,cat,grp,custom:false})).concat(db.custom||[]);
 
-      // Desechables y Limpieza
-      { id: 'd1', name: 'Servilletas', category: 'Desechables y Limpieza', listGroup: 'insumos', custom: false },
-      { id: 'd2', name: 'Vasos', category: 'Desechables y Limpieza', listGroup: 'insumos', custom: false },
-      { id: 'd3', name: 'Tenedores', category: 'Desechables y Limpieza', listGroup: 'insumos', custom: false },
-      { id: 'd4', name: 'Cuchillos plásticos', category: 'Desechables y Limpieza', listGroup: 'insumos', custom: false },
-      { id: 'd5', name: 'Bolsas para llevar', category: 'Desechables y Limpieza', listGroup: 'insumos', custom: false },
-      { id: 'd6', name: 'Bolsas de basura', category: 'Desechables y Limpieza', listGroup: 'insumos', custom: false },
-      { id: 'd7', name: 'Lavaplatos', category: 'Desechables y Limpieza', 
+function drawChips(){
+  const el = document.getElementById('chips'); el.innerHTML='';
+  FILTROS.forEach(f=>{
+    const b = document.createElement('button');
+    b.className = 'chip'+(filtro===f?' active':'');
+    b.textContent = f;
+    b.onclick = ()=>{ filtro=f; drawChips(); drawLista(); };
+    el.appendChild(b);
+  });
+}
+
+function drawListas(){
+  const h=[], i=[];
+  allItems().forEach(it=>{
+    const e = db.entries[it.id]||{st:'ok',nota:''};
+    if (e.st==='falta'||e.st==='bajo'){
+      const line = `- ${it.name} [${e.st.toUpperCase()}]${e.nota?' ('+e.nota+')':''}`;
+      (it.grp==='h'?h:i).push(line);
+    }
+  });
+  const head = `Inventario ${db.fecha} (${db.resp||'Carmelo'})`;
+  document.getElementById('outH').value = h.length ? head+' - HORTALIZAS\n'+h.join('\n') : 'Sin hortalizas faltantes ni bajas.';
+  document.getElementById('outI').value = i.length ? head+' - INSUMOS\n'+i.join('\n') : 'Sin insumos faltantes ni bajos.';
+  document.getElementById('resumen').textContent = `Marcados: ${h.length} hortalizas · ${i.length} insumos`;
+}
+
+function drawLista(){
+  const q = document.getElementById('buscar').value.trim().toLowerCase();
+  const el = document.getElementById('lista'); el.innerHTML='';
+  const rows = allItems().filter(it=>{
+    const e = db.entries[it.id]||{st:'ok',nota:''};
+    if (q && !it.name.toLowerCase().includes(q) && !it.cat.toLowerCase().includes(q)) return false;
+    if (filtro==='Todos') return true;
+    if (filtro==='Faltantes/Bajos') return e.st==='falta'||e.st==='bajo';
+    return it.cat===filtro;
+  });
+  if (!rows.length){ el.innerHTML='<div class="cat" style="text-align:center;padding:24px">No hay productos.</div>'; return; }
+  rows.forEach(it=>{
+    const e = db.entries[it.id]||{st:'ok',nota:''};
+    const c = document.createElement('div'); c.className='card';
+    c.innerHTML = `<div class="card-top"><div><b>${it.name}</b><div class="cat">${it.cat}${it.custom?' · Manual':''}</div></div>${it.custom?'<button class="btn-red" style="padding:5px 9px;font-size:11px" data-del="'+it.id+'">Borrar</button>':''}</div>
+      <div class="st-grid">
+        <button class="st-btn ok ${e.st==='ok'?'on':''}" data-id="${it.id}" data-st="ok">OK</button>
+        <button class="st-btn bajo ${e.st==='bajo'?'on':''}" data-id="${it.id}" data-st="bajo">Bajo</button>
+        <button class="st-btn falta ${e.st==='falta'?'on':''}" data-id="${it.id}" data-st="falta">Falta</button>
+      </div>
+      <input type="text" placeholder="Nota / peso / cantidad (opcional)" value="${(e.nota||'').replace(/"/g,'&quot;')}" data-nota="${it.id}" />`;
+    el.appendChild(c);
+  });
+  el.querySelectorAll('.st-btn').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.id; db.entries[id]=Object.assign({st:'ok',nota:''},db.entries[id],{st:b.dataset.st});
+    save(); drawLista(); drawListas();
+  });
+  el.querySelectorAll('input[data-nota]').forEach(inp=>inp.oninput=()=>{
+    const id=inp.dataset.nota; db.entries[id]=Object.assign({st:'ok',nota:''},db.entries[id],{nota:inp.value});
+    save(); drawListas();
+  });
+  el.querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.del; db.custom=(db.custom||[]).filter(x=>x.id!==id); delete db.entries[id];
+    save(); drawLista(); drawListas(); toast('Eliminado');
+  });
+}
+
+const copy = (txt, msg) => {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(()=>toast(msg));
+  else { const a=document.createElement('textarea'); a.value=txt; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); toast(msg); }
+};
+
+document.getElementById('fecha').value = db.fecha;
+document.getElementById('resp').value = db.resp;
+document.getElementById('fecha').onchange = e=>{ db.fecha=e.target.value; save(); drawListas(); };
+document.getElementById('resp').oninput = e=>{ db.resp=e.target.value; save(); drawListas(); };
+document.getElementById('buscar').oninput = drawLista;
+document.getElementById('copyH').onclick = ()=>copy(document.getElementById('outH').value,'Hortalizas copiadas');
+document.getElementById('copyI').onclick = ()=>copy(document.getElementById('outI').value,'Insumos copiados');
+document.getElementById('copyBoth').onclick = ()=>copy(document.getElementById('outH').value+'\n\n'+document.getElementById('outI').value,'Ambas listas copiadas');
+document.getElementById('resetOk').onclick = ()=>{ db.entries={}; save(); drawLista(); drawListas(); toast('Todo en OK'); };
+
+const m = document.getElementById('modalAdd');
+document.getElementById('openAdd').onclick = ()=>{ m.classList.add('open'); document.getElementById('newName').focus(); };
+document.getElementById('cancelAdd').onclick = ()=>m.classList.remove('open');
+document.getElementById('saveAdd').onclick = ()=>{
+  const name = document.getElementById('newName').value.trim();
+  const cat = document.getElementById('newCat').value;
+  if (!name) return toast('Poné un nombre');
+  db.custom.push({id:'c_'+Date.now(),name,cat,grp:cat==='Hortalizas'?'h':'i',custom:true});
+  save(); document.getElementById('newName').value=''; m.classList.remove('open'); drawLista(); drawListas(); toast('Agregado');
+};
+
+drawChips(); drawLista(); drawListas();
+if ('serviceWorker' in navigator) window.addEventListener('load', ()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
